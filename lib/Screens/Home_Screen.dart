@@ -1,8 +1,9 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
+
 import '../Class/Colors.dart';
 import '../Class/ContactCard.dart';
 import '../Class/contact.dart';
@@ -17,27 +18,25 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  ///use in elevatedbotoon
-  void addContactToList() {
-    setState(() {
-      contacts.add(Contact(
-          name: userName, email: email, phone: phone, image: image));
-      userName = 'User Name';
-      email = 'example@email.com';
-      phone = '+200000000000';
-      image = null;
-    });
-  }
-  ///textFeild
-  String userName = 'User Name';
-  String email = 'example@email.com';
-  String phone = '+200000000000';
+  final List<Contact> contacts = [];
 
-  ///---------------------------
-  File? image;
-  final ImagePicker picker = ImagePicker();
-  ///---------------------------
-List<Contact> contacts = [];
+  Future<void> _openAddContact() async {
+    final contact = await showModalBottomSheet<Contact>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: ColorApp.primaryColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (context) => const _AddContactSheet(),
+    );
+    if (contact != null && mounted) {
+      setState(() => contacts.add(contact));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,280 +46,264 @@ List<Contact> contacts = [];
         title: Image.asset(
           'assets/images/logos/logo.png',
           fit: BoxFit.contain,
-          height: 130,
+          height: 48,
           width: 130,
         ),
       ),
-      body:
-      contacts.isEmpty?
-
-      SingleChildScrollView(
-        child: Column(
-          children: [
-            Lottie.asset('assets/animations/empty_list.json'),
-            Text('There is No Contacts Added Here',style: TextStyle(color: ColorApp.goldColor, fontSize: 20),),
-          ],
-        ),
-      )
-      :GridView.builder(gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10,childAspectRatio: 1.0/1.5),
-        itemCount: contacts.length,
-        itemBuilder: (context, index) {
-        return ContactCard(contact: contacts[index],
-        onDelete: () {
-          setState(() {
-            contacts.removeAt(index);
-          });
-        },
-        );
-      },
-
-      ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add, color: ColorApp.primaryColor),
-        backgroundColor: ColorApp.goldColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        onPressed: () {
-          showModalBottomSheet(
-            // isScrollControlled: true,
-            context: context,builder: (context) {
-              return StatefulBuilder(
-                builder: (context, setState) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: ColorApp.primaryColor,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(30),
-                        topRight: Radius.circular(30),
-                      ),
-                    ),
-                    padding:  EdgeInsets.all(20),
-                    child: SingleChildScrollView(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (contacts.isEmpty) {
+                  final size = (constraints.maxWidth * .78)
+                      .clamp(140.0, 360.0)
+                      .toDouble();
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                    child: SizedBox(
+                      width: constraints.maxWidth,
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ///image in bottomSheet
-                              GestureDetector(
-                                onTap: ()
-                                ///Ai
-                                async {
-                                  // ٣. هذه هي دالة اختيار الصورة بالكامل
-                                  var pickImage = await picker.pickImage(
-                                    source: ImageSource.gallery,
-                                  );
-                                  if (pickImage != null) {
-                                    // ٤. نستخدم setState الخاصة بالـ Sheet لتحديث الواجهة فوراً
-                                    setState(() {
-                                      image = File(pickImage.path);
-                                    });
-                                  }
-                                },
-                                child: Container(
-                                  width: 150,
-                                  height: 150,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(
-                                      color: ColorApp.goldColor,
-                                      width: 3,
-                                    ),
-                                  ),
-                                    child: Container(
-
-                                    ///Ai
-                                    // ٦. هنا نعرض الصورة لو موجودة، أو الأنيميشن لو غير موجودة
-                                    child: image == null ? Lottie.asset('assets/animations/image_picker.json', fit: BoxFit.cover,)
-                                        : Image.file(image!, fit: BoxFit.cover),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 15),
-
-                              ///text image
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      userName,
-                                      style: TextStyle(
-                                        color: ColorApp.goldColor,
-                                        fontSize: 16,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Divider(
-                                      color: ColorApp.goldColor.withOpacity(
-                                        0.7,
-                                      ),
-                                      height: 25,
-                                    ),
-                                    Text(
-                                      email,
-                                      style: TextStyle(
-                                        color: ColorApp.goldColor,
-                                        fontSize: 16,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Divider(
-                                      color: ColorApp.goldColor.withOpacity(
-                                        0.7,
-                                      ),
-                                      height: 25,
-                                    ),
-                                    Text(
-                                      phone,
-                                      style: TextStyle(
-                                        color: ColorApp.goldColor,
-                                        fontSize: 16,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          Lottie.asset(
+                            'assets/animations/empty_list.json',
+                            width: size,
+                            height: size,
+                            fit: BoxFit.contain,
                           ),
-                          SizedBox(height: 20),
-
-                          ///TextField in bottomSheet
-                          TextField(
-                            onChanged: (value) {
-                              setState(() {
-                                userName = value.isNotEmpty
-                                    ? value
-                                    : 'User Name';
-                              });
-                            },
-
+                          Text(
+                            'There is No Contacts Added Here',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: ColorApp.OfWhite,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: 'User Name',
-                              labelStyle: TextStyle(color: ColorApp.goldColor),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          TextField(
-                            onChanged: (value) {
-                              setState(() {
-                                email = value.isNotEmpty
-                                    ? value
-                                    : 'example@email.com';
-                              });
-                            },
-                            style: TextStyle(
-                              color: ColorApp.OfWhite,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: 'Email',
-                              labelStyle: TextStyle(color: ColorApp.goldColor),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          TextField(
-                            onChanged: (value) {
-                              setState(() {
-                                phone = value.isNotEmpty
-                                    ? value
-                                    : '+200000000000';
-                              });
-                            },
-                            style: TextStyle(
-                              color: ColorApp.OfWhite,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            keyboardType: TextInputType.phone,
-                            decoration: InputDecoration(
-                              labelText: 'Phone',
-                              labelStyle: TextStyle(color: ColorApp.goldColor),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: ColorApp.goldColor,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                           SizedBox(height: 20),
-                          ///boton
-                          SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: ColorApp.goldColor,
-                              ),
-                              onPressed: () {
-                                addContactToList();
-                                Navigator.pop(context);
-                              },
-                              child: Text(
-                                'Add User',
-                                style: TextStyle(
-                                  color: ColorApp.primaryColor,
-                                  fontSize: 18,
-                                ),
-                              ),
+                              color: ColorApp.goldColor,
+                              fontSize: 20,
                             ),
                           ),
                         ],
                       ),
                     ),
                   );
-                },
+                }
+                final columns = constraints.maxWidth < 340
+                    ? 1
+                    : (constraints.maxWidth / 175).floor().clamp(2, 5).toInt();
+                return GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: columns == 1 ? 286 : 270,
+                  ),
+                  itemCount: contacts.length,
+                  itemBuilder: (context, index) => ContactCard(
+                    contact: contacts[index],
+                    onDelete: () => setState(() => contacts.removeAt(index)),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddContact,
+        backgroundColor: ColorApp.goldColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        tooltip: 'Add contact',
+        child: Icon(Icons.add, color: ColorApp.primaryColor),
+      ),
+    );
+  }
+}
+
+class _AddContactSheet extends StatefulWidget {
+  const _AddContactSheet();
+
+  @override
+  State<_AddContactSheet> createState() => _AddContactSheetState();
+}
+
+class _AddContactSheetState extends State<_AddContactSheet> {
+  String userName = 'User Name';
+  String email = 'example@email.com';
+  String phone = '+200000000000';
+  Uint8List? image;
+
+  Future<void> _pickImage() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1000,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (mounted) setState(() => image = bytes);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to open image. Please try again.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _field(
+    String label,
+    ValueChanged<String> onChanged, {
+    TextInputType? keyboardType,
+  }) {
+    return TextField(
+      onChanged: onChanged,
+      keyboardType: keyboardType,
+      style: TextStyle(color: ColorApp.OfWhite, fontWeight: FontWeight.bold),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: ColorApp.goldColor),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: ColorApp.goldColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: ColorApp.goldColor, width: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _previewText(String value) => Text(
+    value,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(color: ColorApp.goldColor, fontSize: 15),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(18),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final imageSize = (constraints.maxWidth * .36)
+                  .clamp(76.0, 150.0)
+                  .toDouble();
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Semantics(
+                        label: 'Choose contact photo',
+                        button: true,
+                        child: GestureDetector(
+                          onTap: _pickImage,
+                          child: Container(
+                            width: imageSize,
+                            height: imageSize,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: ColorApp.goldColor,
+                                width: 2,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: image == null
+                                  ? Lottie.asset(
+                                      'assets/animations/image_picker.json',
+                                      fit: BoxFit.contain,
+                                    )
+                                  : Image.memory(image!, fit: BoxFit.cover),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _previewText(userName),
+                            Divider(color: ColorApp.goldColor, height: 18),
+                            _previewText(email),
+                            Divider(color: ColorApp.goldColor, height: 18),
+                            _previewText(phone),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _field(
+                    'User Name',
+                    (value) => setState(
+                      () =>
+                          userName = value.trim().isEmpty ? 'User Name' : value,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _field(
+                    'Email',
+                    (value) => setState(
+                      () => email = value.trim().isEmpty
+                          ? 'example@email.com'
+                          : value,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 10),
+                  _field(
+                    'Phone',
+                    (value) => setState(
+                      () => phone = value.trim().isEmpty
+                          ? '+200000000000'
+                          : value,
+                    ),
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: ColorApp.goldColor,
+                      ),
+                      onPressed: () => Navigator.pop(
+                        context,
+                        Contact(
+                          name: userName,
+                          email: email,
+                          phone: phone,
+                          image: image,
+                        ),
+                      ),
+                      child: Text(
+                        'Add User',
+                        style: TextStyle(
+                          color: ColorApp.primaryColor,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
-          );
-        },
+          ),
+        ),
       ),
     );
   }

@@ -1,98 +1,105 @@
 import 'package:flutter/material.dart';
-import '../Class/Colors.dart';
-import '../Class/contact.dart';
+
+import 'Colors.dart';
+import 'contact.dart';
 
 class ContactCard extends StatelessWidget {
-  Contact contact;
-  VoidCallback onDelete;
-  ContactCard({
-    super.key,
-    required this.contact,
-    required this.onDelete,
-  });
+  final Contact contact;
+  final VoidCallback onDelete;
+
+  const ContactCard({super.key, required this.contact, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
+    const textStyle = TextStyle(
+      color: Color(0xFF4A5568),
+      fontWeight: FontWeight.bold,
+    );
     return Container(
-      height: 286,
-      width: 177,
-      margin:  EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color:  Color(0xffFFF1D4),
+        color: ColorApp.goldColor,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Padding(
-        padding:  EdgeInsets.all(12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Stack(
-                alignment: Alignment.bottomLeft,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(15.0),
-                    child: SizedBox(
-                      width: 200,height: double.infinity,
-                      child:
-                      contact.image != null? Image.file(contact.image!, fit: BoxFit.cover) : Container(
-                          child: Icon(Icons.person, size: 60)),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: contact.image != null
+                      ? Image.memory(contact.image!, fit: BoxFit.cover)
+                      : ColoredBox(
+                          color: const Color(0xFFF0E6D2),
+                          child: Icon(
+                            Icons.person,
+                            size: 54,
+                            color: ColorApp.primaryColor,
+                          ),
+                        ),
+                ),
+                Positioned(
+                  bottom: 8,
+                  left: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
                     ),
-
-                  ),
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    child: Container(
-                      padding:  EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color:  Color(0xFFF0E6D2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child:  Text(
-                        contact.name,
-                        style: TextStyle(
-                            color: Color(0xFF4A5568),
-                            fontWeight: FontWeight.bold),
-                      ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF0E6D2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      contact.name,
+                      style: textStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            SizedBox(height: 16),
-            Text(
+          ),
+          const SizedBox(height: 10),
+          Tooltip(
+            message: contact.email,
+            child: Text(
               contact.email,
-              style: TextStyle(
-                  color: Color(0xFF4A5568), fontWeight: FontWeight.bold),
+              style: textStyle,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(
+          ),
+          Tooltip(
+            message: contact.phone,
+            child: Text(
               contact.phone,
-              style: TextStyle(
-                  color: Color(0xFF4A5568), fontWeight: FontWeight.bold),
+              style: textStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-
-            ElevatedButton.icon(
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
-                minimumSize:  Size(double.infinity, 36),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 40),
               ),
-              onPressed: () {onDelete();},
-              icon:  Icon(
-                Icons.delete,
-                color: Colors.white,
-              ),
-              label:  Text(
-                'Delete',
-                style: TextStyle(
-                  color: Colors.white,
-                ),
-              ),
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete, size: 18),
+              label: const Text('Delete'),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
