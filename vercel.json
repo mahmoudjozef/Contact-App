@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Flutter dependencies are installed during the build'",
+  "buildCommand": "bash vercel-build.sh",
+  "outputDirectory": "build/web",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://mahmoudjozef.vercel.app https://portfolio-web-eight-black.vercel.app" }
+      ]
+    }
+  ]
+}
